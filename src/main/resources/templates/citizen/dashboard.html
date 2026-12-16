@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Dashboard | CyberShield</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080d18;
+            --bg-secondary: #0d1525;
+            --glass: rgba(255, 255, 255, 0.055);
+            --glass-hover: rgba(255, 255, 255, 0.09);
+            --glass-border: rgba(255, 255, 255, 0.10);
+            --text: #edf4ff;
+            --muted: #91a0b8;
+            --teal: #2de2bd;
+            --cyan: #55d8ff;
+            --purple: #a78bfa;
+            --orange: #ffb86b;
+            --green: #5be3a5;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 10% 10%, rgba(31, 108, 130, .20), transparent 35%),
+                radial-gradient(ellipse at 90% 15%, rgba(113, 67, 173, .16), transparent 35%),
+                radial-gradient(ellipse at 55% 100%, rgba(17, 126, 105, .12), transparent 38%),
+                var(--bg);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* BACKGROUND DECORATION */
+
+        .ambient {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .14;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .ambient-one {
+            width: 320px;
+            height: 320px;
+            background: #12d6b0;
+            top: 10%;
+            left: 20%;
+        }
+
+        .ambient-two {
+            width: 350px;
+            height: 350px;
+            background: #8555e9;
+            bottom: 5%;
+            right: 5%;
+        }
+
+        /* GLASS EFFECT */
+
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .18);
+        }
+
+        /* LAYOUT */
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            padding: 26px 17px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(8, 16, 30, .84);
+            border-right: 1px solid var(--glass-border);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            transition: width .3s ease, transform .3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 82px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin: 5px 8px 8px;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--teal);
+            text-shadow: 0 0 15px rgba(45, 226, 189, .4);
+        }
+
+        .tagline {
+            font-size: 10px;
+            color: var(--muted);
+            margin: 0 8px 37px;
+            letter-spacing: .3px;
+        }
+
+        .menu-title {
+            color: #71829d;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 20px 12px 12px;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            color: #aab9ce;
+            padding: 13px 14px;
+            border-radius: 11px;
+            margin-bottom: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: .25s ease;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--teal);
+            background: linear-gradient(110deg,
+                rgba(45, 226, 189, .14),
+                rgba(45, 226, 189, .035));
+            border-color: rgba(45, 226, 189, .16);
+            box-shadow: inset 3px 0 var(--teal);
+            transform: translateX(3px);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-bottom button {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .collapsed .tagline,
+        .collapsed .menu-title,
+        .collapsed .nav-text {
+            display: none;
+        }
+
+        .collapsed .brand {
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .collapsed .nav-link {
+            justify-content: center;
+            padding: 14px 5px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            padding: 29px 35px;
+            transition: margin-left .3s ease, width .3s ease;
+        }
+
+        .main.expanded {
+            margin-left: 82px;
+            width: calc(100% - 82px);
+        }
+
+        /* TOP BAR */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-radius: 11px;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--teal);
+            transition: .25s;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(45, 226, 189, .13);
+            border-color: rgba(45, 226, 189, .4);
+            transform: rotate(90deg);
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            color: #f2f7ff;
+            letter-spacing: -.5px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(18px);
+            padding: 9px 14px;
+            border-radius: 13px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            background: linear-gradient(135deg, #2de2bd, #55d8ff);
+            color: #06151d;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            box-shadow: 0 0 18px rgba(45, 226, 189, .2);
+        }
+
+        .user-details strong {
+            font-size: 11px;
+            color: #f1f5fc;
+        }
+
+        .user-details div {
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 4px;
+        }
+
+        /* WELCOME HERO */
+
+        .welcome {
+            background:
+                linear-gradient(110deg, rgba(15, 148, 136, .25), rgba(78, 66, 153, .18)),
+                rgba(255, 255, 255, .045);
+            border: 1px solid rgba(45, 226, 189, .20);
+            border-radius: 20px;
+            padding: 32px;
+            color: white;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .22);
+        }
+
+        .welcome::before {
+            content: "";
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 50%;
+            right: 70px;
+            top: -135px;
+            box-shadow: 0 0 0 25px rgba(255,255,255,.025),
+                        0 0 0 55px rgba(255,255,255,.018);
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--teal);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            margin-bottom: 14px;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--teal);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--teal);
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 11px;
+            letter-spacing: -.6px;
+        }
+
+        .welcome p {
+            color: #c0d5df;
+            font-size: 12px;
+            line-height: 1.9;
+            max-width: 550px;
+        }
+
+        .welcome-icon {
+            font-size: 72px;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 25px rgba(45, 226, 189, .3));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: linear-gradient(135deg, #2de2bd, #65f0c6);
+            color: #06251f;
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: 800;
+            font-size: 11px;
+            margin-top: 20px;
+            transition: .25s;
+            box-shadow: 0 5px 20px rgba(45, 226, 189, .17);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 226, 189, .32);
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            font-size: 15px;
+            color: #edf4ff;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: -10px;
+            margin-bottom: 17px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(18px);
+            border-radius: 15px;
+            padding: 21px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, .12);
+            transition: .3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            right: -40px;
+            bottom: -45px;
+            background: var(--glow);
+            opacity: .10;
+            filter: blur(20px);
+            border-radius: 50%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(45, 226, 189, .25);
+            background: var(--glass-hover);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, .2);
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            margin-bottom: 17px;
+            background: var(--icon-bg);
+            box-shadow: 0 0 20px var(--icon-glow);
+        }
+
+        .icon-blue {
+            --icon-bg: rgba(85, 216, 255, .13);
+            --icon-glow: rgba(85, 216, 255, .08);
+            --glow: #55d8ff;
+        }
+
+        .icon-purple {
+            --icon-bg: rgba(167, 139, 250, .14);
+            --icon-glow: rgba(167, 139, 250, .08);
+            --glow: #a78bfa;
+        }
+
+        .icon-orange {
+            --icon-bg: rgba(255, 184, 107, .14);
+            --icon-glow: rgba(255, 184, 107, .08);
+            --glow: #ffb86b;
+        }
+
+        .icon-green {
+            --icon-bg: rgba(91, 227, 165, .14);
+            --icon-glow: rgba(91, 227, 165, .08);
+            --glow: #5be3a5;
+        }
+
+        .stat-card h3 {
+            font-size: 29px;
+            color: #f4f8ff;
+            margin-bottom: 7px;
+            font-weight: 800;
+        }
+
+        .stat-card p {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* COMPLAINT TABLE */
+
+        .complaint-section {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            border-radius: 17px;
+            padding: 23px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .16);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 10px 12px;
+            border: 1px solid var(--glass-border);
+            border-radius: 9px;
+            outline: none;
+            font-size: 10px;
+            background: rgba(5, 12, 24, .65);
+            color: var(--text);
+            min-width: 145px;
+            transition: .2s;
+        }
+
+        .filters input::placeholder {
+            color: #78869d;
+        }
+
+        .filters select option {
+            background: #111d30;
+            color: white;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(45, 226, 189, .10);
+        }
+
+        .clear-btn {
+            padding: 10px 13px;
+            border: 1px solid var(--glass-border);
+            border-radius: 9px;
+            background: rgba(255,255,255,.045);
+            color: #aab9ce;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .clear-btn:hover {
+            background: rgba(45, 226, 189, .12);
+            color: var(--teal);
+            border-color: rgba(45, 226, 189, .3);
+        }
+
+        .results-text {
+            color: #8595ae;
+            font-size: 10px;
+            margin-bottom: 13px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 9px;
+            color: #8193ad;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            padding: 14px 11px;
+            background: rgba(255,255,255,.035);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        td {
+            padding: 16px 11px;
+            border-bottom: 1px solid rgba(255,255,255,.055);
+            font-size: 10px;
+            color: #bdc9d9;
+        }
+
+        tbody tr {
+            transition: background .2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(45, 226, 189, .055);
+        }
+
+        .complaint-id {
+            color: var(--teal);
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 8px;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .SUBMITTED {
+            background: rgba(85, 155, 255, .13);
+            color: #83b9ff;
+            border-color: rgba(85,155,255,.2);
+        }
+
+        .ASSIGNED {
+            background: rgba(167,139,250,.13);
+            color: #c3aaff;
+            border-color: rgba(167,139,250,.2);
+        }
+
+        .UNDER_INVESTIGATION {
+            background: rgba(255,184,107,.13);
+            color: #ffc27f;
+            border-color: rgba(255,184,107,.2);
+        }
+
+        .NEED_MORE_INFO {
+            background: rgba(255,110,110,.13);
+            color: #ff9a9a;
+            border-color: rgba(255,110,110,.2);
+        }
+
+        .REPORT_SUBMITTED {
+            background: rgba(85,216,255,.13);
+            color: #80e3ff;
+            border-color: rgba(85,216,255,.2);
+        }
+
+        .RESOLVED {
+            background: rgba(91,227,165,.13);
+            color: #75efb2;
+            border-color: rgba(91,227,165,.2);
+        }
+
+        .CLOSED {
+            background: rgba(180,190,205,.12);
+            color: #b7c1d0;
+            border-color: rgba(180,190,205,.2);
+        }
+
+        .view-btn {
+            color: var(--teal);
+            text-decoration: none;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .view-btn:hover {
+            color: #8fffe5;
+            text-decoration: underline;
+        }
+
+        /* EMPTY STATES */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 10px;
+            color: #91a0b8;
+        }
+
+        .empty-state div {
+            font-size: 40px;
+            margin-bottom: 13px;
+        }
+
+        .empty-state h3 {
+            color: #edf4ff;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 11px;
+        }
+
+        /* MESSAGES */
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 17px;
+            font-size: 11px;
+            border: 1px solid transparent;
+        }
+
+        .success {
+            background: rgba(91, 227, 165, .10);
+            color: #8cf0bd;
+            border-color: rgba(91, 227, 165, .2);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #697991;
+            font-size: 9px;
+            margin-top: 26px;
+        }
+
+        /* MOBILE */
+
+        .mobile-overlay {
+            display: none;
+        }
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main {
+                padding: 25px 22px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 255px;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .sidebar.collapsed {
+                width: 255px;
+            }
+
+            .sidebar.collapsed .tagline,
+            .sidebar.collapsed .menu-title,
+            .sidebar.collapsed .nav-text {
+                display: block;
+            }
+
+            .sidebar.collapsed .brand {
+                font-size: 24px;
+                text-align: left;
+            }
+
+            .sidebar.collapsed .nav-link {
+                justify-content: flex-start;
+                padding: 13px 14px;
+            }
+
+            .main,
+            .main.expanded {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 14px;
+            }
+
+            .mobile-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 90;
+                background: rgba(0,0,0,.65);
+                backdrop-filter: blur(3px);
+            }
+
+            .welcome {
+                padding: 24px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+
+            .topbar h1 {
+                font-size: 18px;
+            }
+
+            .user-badge .user-details {
+                display: none;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 23px;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .filters input,
+            .filters select,
+            .filters button {
+                width: 100%;
+            }
+
+            .complaint-section {
+                padding: 15px;
+            }
+
+            .welcome h2 {
+                font-size: 21px;
+            }
+        }
+
+        /* PAGE ANIMATION */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome,
+        .stat-card,
+        .complaint-section {
+            animation: fadeUp .6s ease both;
+        }
+
+        .stat-card:nth-child(2) { animation-delay: .08s; }
+        .stat-card:nth-child(3) { animation-delay: .16s; }
+        .stat-card:nth-child(4) { animation-delay: .24s; }
+    </style>
+</head>
+
+<body>
+
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<div class="layout">
+
+    <!-- MOBILE OVERLAY -->
+    <div class="mobile-overlay" id="mobileOverlay"
+         onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">Cyber<span>Shield</span></div>
+        <div class="tagline">CYBER FRAUD REPORTING SYSTEM</div>
+
+        <div class="menu-title">Main Menu</div>
+
+        <a th:href="@{/citizen/dashboard}" class="nav-link active">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a th:href="@{/citizen/complaint/new}" class="nav-link">
+            <span class="nav-icon">📝</span>
+            <span class="nav-text">Submit Complaint</span>
+        </a>
+
+        <a th:href="@{/citizen/my-complaints}" class="nav-link">
+            <span class="nav-icon">📂</span>
+            <span class="nav-text">My Complaints</span>
+        </a>
+
+        <div class="menu-title">Account</div>
+
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-link">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" type="button"
+                        onclick="toggleSidebar()" title="Toggle sidebar">
+                    ☰
+                </button>
+
+                <div>
+                    <h1>Citizen Dashboard</h1>
+                    <p>Your personal cyber safety command center.</p>
+                </div>
+
+            </div>
+
+            <div class="user-badge">
+
+                <div class="avatar"
+                     th:text="${citizen.name != null and !#strings.isEmpty(citizen.name) ? #strings.substring(citizen.name, 0, 1).toUpperCase() : 'C'}">
+                    C
+                </div>
+
+                <div class="user-details">
+                    <strong th:text="${citizen.name}">Citizen</strong>
+                    <div>Citizen Portal</div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- SUCCESS MESSAGE -->
+        <div th:if="${successMessage}"
+             class="message success"
+             th:text="${successMessage}">
+        </div>
+
+        <!-- WELCOME HERO -->
+        <section class="welcome">
+
+            <div class="welcome-content">
+
+                <div class="welcome-label">
+                    <span class="online-dot"></span>
+                    YOUR CYBERSHIELD PORTAL
+                </div>
+
+                <h2>
+                    Welcome back,
+                    <span th:text="${citizen.name}">Citizen</span>! 👋
+                </h2>
+
+                <p>
+                    Stay informed and in control of your cyber fraud complaints.
+                    Submit a report, follow investigation updates, and keep
+                    track of your complaint activity from one secure dashboard.
+                </p>
+
+                <a th:href="@{/citizen/complaint/new}" class="primary-btn">
+                    <span>＋</span> Report a Cyber Fraud
+                </a>
+
+            </div>
+
+            <div class="welcome-icon">🛡️</div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <h2 class="section-heading">Your Complaint Overview</h2>
+        <p class="section-subtitle">A quick summary of your complaint activity.</p>
+
+        <section class="stats">
+
+            <div class="stat-card icon-blue">
+                <div class="stat-icon">📁</div>
+                <h3 th:text="${complaintCount}">0</h3>
+                <p>Total Complaints</p>
+            </div>
+
+            <div class="stat-card icon-purple">
+                <div class="stat-icon">📨</div>
+                <h3 id="submittedCount">0</h3>
+                <p>Submitted</p>
+            </div>
+
+            <div class="stat-card icon-orange">
+                <div class="stat-icon">🔍</div>
+                <h3 id="investigationCount">0</h3>
+                <p>Assigned / Under Investigation</p>
+            </div>
+
+            <div class="stat-card icon-green">
+                <div class="stat-icon">✅</div>
+                <h3 id="resolvedCount">0</h3>
+                <p>Resolved</p>
+            </div>
+
+        </section>
+
+        <!-- COMPLAINTS -->
+        <section class="complaint-section">
+
+            <div class="table-header">
+
+                <div>
+                    <h2 class="section-heading" style="margin:0;">
+                        Recent Complaints
+                    </h2>
+                    <p style="font-size:10px;color:#8193ad;margin-top:6px;">
+                        Search and track your submitted reports.
+                    </p>
+                </div>
+
+                <div class="filters">
+
+                    <input type="text"
+                           id="searchInput"
+                           placeholder="🔎 Search complaint ID...">
+
+                    <select id="statusFilter">
+                        <option value="ALL">All Statuses</option>
+                        <option value="SUBMITTED">Submitted</option>
+                        <option value="ASSIGNED">Assigned</option>
+                        <option value="UNDER_INVESTIGATION">Under Investigation</option>
+                        <option value="NEED_MORE_INFO">Need More Info</option>
+                        <option value="REPORT_SUBMITTED">Report Submitted</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+
+                    <select id="categoryFilter">
+                        <option value="ALL">All Categories</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.name}"
+                                th:text="${category.name}">
+                        </option>
+                    </select>
+
+                    <button type="button" class="clear-btn"
+                            onclick="clearFilters()">
+                        ↺ Clear Filters
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="results-text" id="resultsText">
+                Showing all complaints
+            </div>
+
+            <div class="table-wrapper">
+
+                <table id="complaintTable">
+
+                    <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Fraud Category</th>
+                        <th>Amount (₹)</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="complaintBody">
+
+                    <tr th:each="complaint : ${complaints}"
+                        th:attr="data-status=${complaint.status},
+                                 data-search=${complaint.complaintNumber},
+                                 data-category=${complaint.category.name}">
+
+                        <td class="complaint-id"
+                            th:text="${complaint.complaintNumber}">
+                            CS-12345678
+                        </td>
+
+                        <td th:text="${complaint.category.name}">
+                            UPI Fraud
+                        </td>
+
+                        <td th:text="${#numbers.formatDecimal(complaint.fraudAmount, 1, 2)}">
+                            5000.00
+                        </td>
+
+                        <td th:text="${#temporals.format(complaint.createdAt, 'dd-MM-yyyy')}">
+                            15-12-2026
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${complaint.status}"
+                                  th:text="${#strings.replace(complaint.status.toString(), '_', ' ')}">
+                                SUBMITTED
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="view-btn"
+                               th:href="@{/citizen/complaint/{id}(id=${complaint.id})}">
+                                View Details →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+                <div id="noComplaints"
+                     class="empty-state"
+                     th:if="${#lists.isEmpty(complaints)}">
+
+                    <div>📂</div>
+                    <h3>No complaints yet</h3>
+                    <p>You haven't submitted any cyber fraud complaints.</p>
+
+                    <a th:href="@{/citizen/complaint/new}" class="primary-btn">
+                        Submit Your First Complaint
+                    </a>
+
+                </div>
+
+                <div id="filterEmpty" class="empty-state"
+                     style="display:none;">
+
+                    <div>🔎</div>
+                    <h3>No matching complaints</h3>
+                    <p>Try changing your search or status filter.</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 CyberShield | Cyber Fraud Reporting & Investigation System
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    // SIDEBAR TOGGLE
+    function toggleSidebar() {
+
+        const sidebar = document.getElementById("sidebar");
+        const main = document.getElementById("main");
+        const overlay = document.getElementById("mobileOverlay");
+
+        if (window.innerWidth <= 700) {
+
+            sidebar.classList.toggle("mobile-open");
+            overlay.classList.toggle("show");
+
+        } else {
+
+            sidebar.classList.toggle("collapsed");
+            main.classList.toggle("expanded");
+
+        }
+    }
+
+    // SEARCH AND FILTER
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    const rows = Array.from(
+        document.querySelectorAll("#complaintBody tr")
+    );
+
+    function filterComplaints() {
+
+        const search = searchInput.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value;
+        const selectedCategory = categoryFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const complaintId =
+                (row.getAttribute("data-search") || "").toLowerCase();
+
+            const status = row.getAttribute("data-status");
+            const category = row.getAttribute("data-category");
+
+            const matchesSearch = complaintId.includes(search);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                status === selectedStatus;
+
+            const matchesCategory =
+                selectedCategory === "ALL" ||
+                category === selectedCategory;
+
+            const visible =
+                matchesSearch && matchesStatus && matchesCategory;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        document.getElementById("filterEmpty").style.display =
+            rows.length > 0 && visibleCount === 0 ? "block" : "none";
+
+        document.getElementById("resultsText").textContent =
+            "Showing " + visibleCount + " of " + rows.length + " complaints";
+    }
+
+    searchInput.addEventListener("input", filterComplaints);
+    statusFilter.addEventListener("change", filterComplaints);
+    categoryFilter.addEventListener("change", filterComplaints);
+
+    // CLEAR FILTERS
+    function clearFilters() {
+
+        searchInput.value = "";
+        statusFilter.value = "ALL";
+        categoryFilter.value = "ALL";
+
+        filterComplaints();
+    }
+
+    // DASHBOARD STATISTICS
+    let submitted = 0;
+    let investigating = 0;
+    let resolved = 0;
+
+    rows.forEach(row => {
+
+        const status = row.getAttribute("data-status");
+
+        if (status === "SUBMITTED") {
+            submitted++;
+        }
+
+        if (status === "UNDER_INVESTIGATION" ||
+            status === "ASSIGNED") {
+            investigating++;
+        }
+
+        if (status === "RESOLVED") {
+            resolved++;
+        }
+
+    });
+
+    // ANIMATED COUNTERS
+    function animateCounter(elementId, target) {
+
+        const element = document.getElementById(elementId);
+        let current = 0;
+
+        const increment = Math.max(1, Math.ceil(target / 30));
+
+        const timer = setInterval(() => {
+
+            current += increment;
+
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+
+            element.textContent = current;
+
+        }, 25);
+    }
+
+    animateCounter("submittedCount", submitted);
+    animateCounter("investigationCount", investigating);
+    animateCounter("resolvedCount", resolved);
+
+    // INITIAL FILTER COUNT
+    filterComplaints();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CyberShield</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #071426, #102c48, #064e5b);
+            background-size: 200% 200%;
+            animation: backgroundMove 10s ease infinite;
+        }
+
+        @keyframes backgroundMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 38px;
+            border-radius: 22px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            animation: appear 0.7s ease;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f766e, #0891b2);
+            color: white;
+            font-size: 30px;
+        }
+
+        .brand h1 {
+            font-size: 29px;
+            font-weight: 800;
+            color: #102a43;
+        }
+
+        .brand h1 span {
+            color: #0f9488;
+        }
+
+        .brand p {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .welcome {
+            margin-bottom: 22px;
+        }
+
+        .welcome h2 {
+            color: #172b4d;
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .welcome p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .message {
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .success {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group > label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1.5px solid #dbe3ec;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        input:focus {
+            border-color: #0f9488;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(15, 148, 136, 0.10);
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .password-input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 7px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0f766e, #0891b2);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 23px rgba(15, 118, 110, 0.3);
+        }
+
+        .bottom {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .bottom a {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .security-note {
+            margin-top: 23px;
+            padding-top: 17px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="brand">
+        <div class="logo">&#128737;</div>
+        <h1>Cyber<span>Shield</span></h1>
+        <p>CYBER FRAUD REPORTING &amp; INVESTIGATION SYSTEM</p>
+    </div>
+
+    <div class="welcome">
+        <h2>Welcome Back!</h2>
+        <p>Sign in to continue to your CyberShield account.</p>
+    </div>
+
+    <div class="message error" th:if="${param.error}">
+        Login failed. Please check your email and password.
+    </div>
+
+    <div class="message success" th:if="${param.logout}">
+        You have logged out successfully.
+    </div>
+
+    <div class="message success"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <form th:action="@{/auth/login}" method="post">
+
+        <input type="hidden"
+               th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email address"
+                   autocomplete="username"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="input-box">
+                <input type="password"
+                       id="password"
+                       name="password"
+                       class="password-input"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="button"
+                        class="toggle-password"
+                        onclick="togglePassword()"
+                        id="toggleText">
+                    Show
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="login-btn">
+            Sign In &#8594;
+        </button>
+
+    </form>
+
+    <div class="bottom">
+        Don't have an account?
+        <a th:href="@{/auth/register}">Create Account</a>
+    </div>
+
+    <div class="security-note">
+        Secure Login | Protected CyberShield Portal
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const toggleText = document.getElementById("toggleText");
+
+        if (password.type === "password") {
+            password.type = "text";
+            toggleText.textContent = "Hide";
+        } else {
+            password.type = "password";
+            toggleText.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

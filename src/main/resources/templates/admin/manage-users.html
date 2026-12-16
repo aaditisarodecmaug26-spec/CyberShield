@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | CyberShield</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #07111f;
+            color: #e8f0fa;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #0c1b2d;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            transition: 0.3s;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: #35d6c2;
+            margin: 0 10px 8px;
+        }
+
+        .brand-subtitle {
+            color: #8498b0;
+            font-size: 12px;
+            margin: 0 10px 35px;
+        }
+
+        .nav-label {
+            color: #6f849d;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 12px 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            color: #aabbd0;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(53,214,194,0.13);
+            color: #35d6c2;
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: #ff9292;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,100,100,0.12);
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #8da1b8;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .admin-tag {
+            background: rgba(53,214,194,0.12);
+            border: 1px solid rgba(53,214,194,0.25);
+            color: #35d6c2;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #12334a, #10243a 65%, #123d45);
+            border: 1px solid rgba(53,214,194,0.18);
+            border-radius: 18px;
+            padding: 25px 28px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #a8bdcf;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Statistics */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #102137;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .stat-card p {
+            color: #8fa4bb;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            color: #35d6c2;
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        /* Table panel */
+        .panel {
+            background: #102137;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 17px;
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 19px;
+        }
+
+        .panel-header p {
+            color: #8fa4bb;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box,
+        .filter-select {
+            background: #0a192a;
+            border: 1px solid #263c52;
+            color: #e8f0fa;
+            padding: 12px 14px;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-select {
+            min-width: 160px;
+        }
+
+        .search-box:focus,
+        .filter-select:focus {
+            border-color: #35d6c2;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 13px;
+            background: #162b42;
+            color: #91a9c1;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        td {
+            padding: 16px 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: #d5e0ed;
+            font-size: 13px;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(53,214,194,0.045);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .role {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .role-CITIZEN {
+            background: rgba(53,214,194,0.13);
+            color: #35d6c2;
+        }
+
+        .role-ADMIN {
+            background: rgba(167,139,250,0.15);
+            color: #bba5ff;
+        }
+
+        .role-OFFICER {
+            background: rgba(251,191,36,0.13);
+            color: #f5c65b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: #91a5bb;
+        }
+
+        .empty-state span {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .result-count {
+            color: #8fa4bb;
+            font-size: 12px;
+            margin-top: 16px;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: 1px solid #294158;
+            background: #102137;
+            color: #35d6c2;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 25px 20px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .admin-tag {
+                display: none;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">CyberShield</div>
+        <div class="brand-subtitle">Cyber Fraud Reporting System</div>
+
+        <div class="nav-label">Main Menu</div>
+
+        <a th:href="@{/admin/dashboard}" class="nav-link">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+
+        <a th:href="@{/admin/users}" class="nav-link active">
+            <span class="nav-icon">♙</span> Manage Users
+        </a>
+
+        <a th:href="@{/admin/categories}" class="nav-link">
+            <span class="nav-icon">▤</span> Fraud Categories
+        </a>
+
+        <a th:href="@{/admin/complaints}" class="nav-link">
+            <span class="nav-icon">▣</span> Manage Complaints
+        </a>
+
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+                <button type="submit" class="logout-btn">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="topbar">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <h1 class="page-title">Manage Users</h1>
+                    <p class="page-subtitle">
+                        View and monitor all registered CyberShield accounts.
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-tag">● ADMIN PANEL</div>
+        </div>
+
+        <section class="welcome">
+            <h2>User Management Center</h2>
+            <p>
+                View registered citizens, administrators and officers.
+                Use the search and role filters to quickly find an account.
+            </p>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">♙</div>
+                <p>Total Registered Users</p>
+                <h2 th:text="${#lists.size(users)}">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <p>Citizen Accounts</p>
+                <h2 id="citizenCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🛡</div>
+                <p>Staff Accounts</p>
+                <h2 id="staffCount">0</h2>
+            </div>
+
+        </section>
+
+        <!-- Users table -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Registered Accounts</h2>
+                    <p>Account details and assigned roles</p>
+                </div>
+            </div>
+
+            <!-- Search and filter -->
+            <div class="filters">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-box"
+                    placeholder="Search by name, email, phone or ID..."
+                    oninput="filterUsers()">
+
+                <select id="roleFilter"
+                        class="filter-select"
+                        onchange="filterUsers()">
+                    <option value="ALL">All Roles</option>
+                    <option value="CITIZEN">Citizens</option>
+                    <option value="ADMIN">Administrators</option>
+                    <option value="OFFICER">Officers</option>
+                </select>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table id="usersTable">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="u : ${users}" class="user-row"
+                            th:attr="data-role=${u.role}">
+
+                            <td th:text="${u.id}">1</td>
+
+                            <td class="user-name"
+                                th:text="${u.name}">User Name</td>
+
+                            <td th:text="${u.email}">user@email.com</td>
+
+                            <td th:text="${u.phone}">0000000000</td>
+
+                            <td>
+                                <span class="role"
+                                      th:classappend="' role-' + ${u.role}"
+                                      th:text="${u.role}">
+                                    CITIZEN
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(users)}">
+                            <td colspan="5" class="empty-state">
+                                <span>♙</span>
+                                No registered users found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+                <div id="noResults" class="empty-state" style="display:none;">
+                    <span>⌕</span>
+                    No users match your search.
+                </div>
+
+            </div>
+
+            <div class="result-count" id="resultCount"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function filterUsers() {
+
+        const searchValue =
+            document.getElementById("searchInput").value.toLowerCase();
+
+        const selectedRole =
+            document.getElementById("roleFilter").value;
+
+        const rows = document.querySelectorAll(".user-row");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const rowText = row.innerText.toLowerCase();
+            const rowRole = row.getAttribute("data-role");
+
+            const matchesSearch = rowText.includes(searchValue);
+            const matchesRole =
+                selectedRole === "ALL" || rowRole === selectedRole;
+
+            if (matchesSearch && matchesRole) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        document.getElementById("noResults").style.display =
+            visibleCount === 0 && rows.length > 0 ? "block" : "none";
+
+        document.getElementById("resultCount").textContent =
+            "Showing " + visibleCount + " of " + rows.length + " users";
+    }
+
+    function calculateRoleCounts() {
+
+        const rows = document.querySelectorAll(".user-row");
+
+        let citizens = 0;
+        let staff = 0;
+
+        rows.forEach(row => {
+
+            const role = row.getAttribute("data-role");
+
+            if (role === "CITIZEN") {
+                citizens++;
+            } else if (role === "ADMIN" || role === "OFFICER") {
+                staff++;
+            }
+
+        });
+
+        document.getElementById("citizenCount").textContent = citizens;
+        document.getElementById("staffCount").textContent = staff;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        calculateRoleCounts();
+        filterUsers();
+    });
+</script>
+
+</body>
+</html>

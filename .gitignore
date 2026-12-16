@@ -1,0 +1,14 @@
+# Maven
+target/
+*.class
+
+# STS / Eclipse
+.classpath
+.project
+.settings/
+.sts4-cache/
+
+# Secrets
+.env
+.env.*
+application-local.properties
